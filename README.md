@@ -17,7 +17,7 @@ Dieciséis skills en español, repartidas en tres carpetas (`learn`, `code` y `t
 | Skill | Qué hace |
 |---|---|
 | `tools:a3` | **(En etapa de prueba)** Escribe un A3 al estilo Toyota: el problema, su causa, la contramedida, el plan y el seguimiento en una página, como alternativa corta a un spec. |
-| `code:test-audit` | **(En etapa de prueba)** Auditoría profunda y manual de tests con mutantes (a mano y con mutator y crapper, previa aprobación) y refactores en una copia, y señala cuáles no protegen nada, cuáles impiden refactorizar y qué reglas de negocio quedaron sin test. |
+| `code:test-audit` | **(En etapa de prueba)** Auditoría profunda y manual de tests con mutantes (a mano y con mutator y crapper, Stryker o mutmut, previa aprobación) y refactores en una copia, y señala cuáles no protegen nada, cuáles impiden refactorizar y qué reglas de negocio quedaron sin test. |
 | `code:test-review` | Revisión rápida y automática al planear y al escribir tests: asegura TDD, FIRST y cobertura de las reglas de negocio, y corrige los que no protegen nada, están atados al cómo, abusan de mocks, son complejos o tienen nombre técnico. |
 | `code:dev-work` | Principios para escribir o cambiar código: siempre en una rama propia, primero que funcione, después que esté bien, con evidencia de que anda. Basada en las reglas de Robert C. Martin (Uncle Bob) y Lauren Tan. |
 | `code:implement` | **(En etapa de prueba)** Implementa un spec o un plan como pair programming: avanza por etapas, se detiene en cada una para que revises y ajustes, y commitea solo cuando la apruebas. Con un spec de `/matt:to-spec` y `/matt:to-tickets` sigue el orden de los tickets de `matt:implement-spec`, de a uno. |
