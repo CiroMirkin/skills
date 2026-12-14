@@ -1,6 +1,6 @@
 ---
 name: learn:referencia
-description: Agrega un repo o un sitio a la base de referencias de desarrollo que consultan learn:roadmap, learn:learn y learn:doc-estudio. Usar con /learn:referencia <url> o /learn:referencia --docs <ruta>, o cuando el usuario pida sumar, guardar o quitar una referencia.
+description: Agrega un repo o un sitio a la base de referencias de desarrollo que consultan learn:roadmap, learn:learn, learn:doc y learn:dev. Usar con /learn:referencia <url> o /learn:referencia --docs <ruta>, o cuando el usuario pida sumar, guardar o quitar una referencia.
 ---
 
 # Referencia
