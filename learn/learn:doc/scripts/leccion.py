@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
-"""Arma y comprueba una lección de doc-estudio. Solo usa la biblioteca estándar y curl.
+"""Arma y comprueba el doc.md de learn:doc. Solo usa la biblioteca estándar y curl.
 
-  leccion.py armar <fuente.md> <leccion.md> --codigo <carpeta>
-      Reemplaza cada línea @@ruta/al/archivo@@ por ese archivo, relativo a --codigo.
+  leccion.py armar <fuente.md> <doc.md> --codigo <carpeta>
+      Reemplaza cada línea @@ruta/al/archivo@@ por ese archivo, relativo a --codigo
+      (los ejemplos verificados, fuentes/doc/ejemplos).
 
-  leccion.py comprobar <leccion.md> --codigo <carpeta> [--sin-enlaces] [--fundamentos]
-      Revisa que cada bloque de código esté en un archivo de --codigo (el repo de pruebas), que
-      el repo tenga README y ninguna dependencia instalada, que existan las imágenes y tengan
-      texto alternativo, que respondan los enlaces y sus anclas, que no queden marcadores ni
-      rayas largas, que la correcta del quiz no sea la más larga y su respuesta ocupe una sola
-      línea, y que haya exactamente tres tareas. Con --fundamentos, además, que el código no
-      pase de MAX_FRAGMENTOS fragmentos de MAX_LINEAS_FRAGMENTO líneas.
+  leccion.py comprobar <doc.md> [--codigo <carpeta>] [--sin-enlaces]
+      Revisa que cada bloque de código esté en un archivo de --codigo, que no haya dependencias
+      instaladas, que existan las imágenes y tengan texto alternativo, que respondan los enlaces y
+      sus anclas, que no queden marcadores ni rayas largas, que no haya sección de tareas, que los
+      escenarios de decisión sean 3, con varias preguntas de 3 opciones, y que el quiz tenga 4
+      opciones por pregunta. En ambos la correcta no puede ser la más larga y su respuesta ocupa
+      una sola línea. Avisa, sin marcarlo como problema, si el código pasa de MAX_FRAGMENTOS
+      fragmentos o de MAX_LINEAS_FRAGMENTO líneas.
       Sale con código 1 si encuentra algún problema.
 """
 import argparse
@@ -24,6 +26,8 @@ SIN_VERIFICAR = {"", "text", "bash", "sh", "console", "markdown", "md", "yaml", 
 BLOQUE = re.compile(r"^```([^\n]*)\n(.*?)^```", re.S | re.M)
 INCLUSION = re.compile(r"^@@([^@\n]+)@@$", re.M)
 ORDINALES = {"primera": 0, "segunda": 1, "tercera": 2, "cuarta": 3}
+ESCENARIOS = 3
+MIN_PREGUNTAS_ESCENARIO = 2
 TOLERANCIA_QUIZ = 6
 DEPENDENCIAS = {"node_modules", ".venv", "venv", "target", "__pycache__"}
 MAX_FRAGMENTOS, MAX_LINEAS_FRAGMENTO = 5, 15
@@ -45,7 +49,7 @@ def armar(fuente, salida, codigo):
 
 def revisar_codigo(md, codigo):
     archivos = []
-    for ruta in codigo.rglob("*"):
+    for ruta in (codigo.rglob("*") if codigo else []):
         if ruta.is_file() and not DEPENDENCIAS & set(ruta.relative_to(codigo).parts):
             try:
                 archivos.append(normalizar(ruta.read_text(encoding="utf-8")))
@@ -64,35 +68,25 @@ def revisar_codigo(md, codigo):
     return problemas
 
 
-def revisar_pruebas(codigo):
+def revisar_dependencias(codigo):
     problemas = []
-    if not (codigo / "README.md").is_file():
-        problemas.append("el repo de pruebas no tiene README.md con el set-up")
     for nombre in sorted(DEPENDENCIAS):
-        if (codigo / nombre).exists():
-            problemas.append(f"el repo de pruebas trae dependencias instaladas: {nombre}")
+        if codigo and (codigo / nombre).exists():
+            problemas.append(f"la carpeta de ejemplos trae dependencias instaladas: {nombre}")
     return problemas
 
 
-def revisar_fundamentos(md):
-    problemas = []
+def avisar_fragmentos(md):
     bloques = [c for i, c in BLOQUE.findall(md) if (i.split() or [""])[0] not in SIN_VERIFICAR]
     if len(bloques) > MAX_FRAGMENTOS:
-        problemas.append(f"fundamentos tiene {len(bloques)} fragmentos de código, el máximo es {MAX_FRAGMENTOS}")
+        print(f"aviso: {len(bloques)} fragmentos de código, lo orientativo es {MAX_FRAGMENTOS}")
     for cuerpo in bloques:
         if len(cuerpo.strip().splitlines()) > MAX_LINEAS_FRAGMENTO:
-            problemas.append(f"fragmento de más de {MAX_LINEAS_FRAGMENTO} líneas: {cuerpo.strip().splitlines()[0][:60]}")
-    return problemas
+            print(f"aviso: fragmento de más de {MAX_LINEAS_FRAGMENTO} líneas: {cuerpo.strip().splitlines()[0][:60]}")
 
 
-def revisar_tareas(md):
-    inicio = re.search(r"^## Tareas\s*$", md, re.M)
-    if not inicio:
-        return ["falta la sección ## Tareas"]
-    fin = re.search(r"^## ", md[inicio.end():], re.M)
-    tareas = md[inicio.end():inicio.end() + fin.start()] if fin else md[inicio.end():]
-    n = len(re.findall(r"^### Tarea \d+\.", tareas, re.M))
-    return [] if n == 3 else [f"hacen falta 3 tareas (### Tarea N.) y hay {n}"]
+def revisar_sin_tareas(md):
+    return ["el doc no lleva tareas: quitar la sección ## Tareas"] if re.search(r"^## Tareas\s*$", md, re.M) else []
 
 
 def revisar_imagenes(md, base):
@@ -125,34 +119,64 @@ def revisar_enlaces(md):
     return problemas
 
 
-def revisar_quiz(md):
-    inicio = re.search(r"^## Quiz\s*$", md, re.M)
+def seccion(md, titulo):
+    inicio = re.search(rf"^## {titulo}\s*$", md, re.M)
     if not inicio:
-        return []
+        return ""
     fin = re.search(r"^## ", md[inicio.end():], re.M)
-    quiz = md[inicio.end():inicio.end() + fin.start()] if fin else md[inicio.end():]
+    return md[inicio.end():inicio.end() + fin.start()] if fin else md[inicio.end():]
+
+
+def revisar_pregunta(etiqueta, pregunta, n_opciones, ordinales, girar=False):
+    opciones = [len(o) for o in re.findall(r"^- (.+)$", pregunta, re.M)]
+    ordinal = re.search(r"La correcta es la (primera|segunda|tercera|cuarta)", pregunta)
+    if len(opciones) != n_opciones or not ordinal or ORDINALES[ordinal.group(1)] >= n_opciones:
+        return [f"{etiqueta}: hacen falta {n_opciones} opciones y 'La correcta es la <{ordinales}>'"]
     problemas = []
-    for numero, pregunta in enumerate(re.split(r"\n(?=\*\*\d+\. )", quiz)[1:], 1):
-        opciones = [len(o) for o in re.findall(r"^- (.+)$", pregunta, re.M)]
-        ordinal = re.search(r"La correcta es la (primera|segunda|tercera|cuarta)", pregunta)
-        if len(opciones) != 4 or not ordinal:
-            problemas.append(f"quiz {numero}: hacen falta 4 opciones y 'La correcta es la <ordinal>'")
-            continue
-        if not re.search(r"^<details><summary>[^\n]*</summary>[^\n]*</details>\s*$", pregunta, re.M):
-            problemas.append(f"quiz {numero}: la respuesta va en una sola línea <details><summary>..</summary>..</details>")
-        correcta = ORDINALES[ordinal.group(1)]
-        otras = opciones[:correcta] + opciones[correcta + 1:]
-        if opciones[correcta] > max(otras) + TOLERANCIA_QUIZ:
-            problemas.append(f"quiz {numero}: la correcta se nota por el largo ({opciones})")
+    if not re.search(r"^<details(?: class=\"girar\")?><summary>[^\n]*</summary>[^\n]*</details>\s*$", pregunta, re.M):
+        problemas.append(f"{etiqueta}: la respuesta va en una sola línea <details><summary>..</summary>..</details>")
+    if girar and '<details class="girar">' not in pregunta:
+        problemas.append(f'{etiqueta}: la respuesta del escenario lleva <details class="girar"> para que md2pdf la imprima boca abajo')
+    correcta = ORDINALES[ordinal.group(1)]
+    otras = opciones[:correcta] + opciones[correcta + 1:]
+    if opciones[correcta] > max(otras) + TOLERANCIA_QUIZ:
+        problemas.append(f"{etiqueta}: la correcta se nota por el largo ({opciones})")
     return problemas
 
 
-def comprobar(leccion, codigo, sin_enlaces, fundamentos):
-    md = leccion.read_text(encoding="utf-8")
-    problemas = (revisar_codigo(md, codigo) + revisar_pruebas(codigo) + revisar_tareas(md)
-                 + revisar_imagenes(md, leccion.parent) + revisar_quiz(md))
-    if fundamentos:
-        problemas += revisar_fundamentos(md)
+def revisar_quiz(md):
+    quiz = seccion(md, "Quiz")
+    problemas = []
+    for numero, pregunta in enumerate(re.split(r"\n(?=\*\*\d+\. )", quiz)[1:], 1):
+        problemas += revisar_pregunta(f"quiz {numero}", pregunta, 4, "primera, segunda, tercera o cuarta")
+    return problemas
+
+
+def revisar_escenarios(md):
+    cuerpo = seccion(md, "Decisiones")
+    if not cuerpo:
+        return ["falta la sección ## Decisiones"]
+    escenarios = re.split(r"\n(?=### Escenario \d+\.)", cuerpo)[1:]
+    problemas = []
+    if len(escenarios) != ESCENARIOS:
+        problemas.append(f"hacen falta {ESCENARIOS} escenarios (### Escenario N.) y hay {len(escenarios)}")
+    for i, escenario in enumerate(escenarios, 1):
+        partes = re.split(r"\n(?=\*\*\d+\.\d+\. )", escenario)
+        if not re.search(r"\d", partes[0].split("\n", 1)[-1]):
+            problemas.append(f"escenario {i}: el contexto no trae ninguna métrica ni número")
+        preguntas = partes[1:]
+        if len(preguntas) < MIN_PREGUNTAS_ESCENARIO:
+            problemas.append(f"escenario {i}: hacen falta al menos {MIN_PREGUNTAS_ESCENARIO} preguntas (**{i}.N. ...**)")
+        for j, pregunta in enumerate(preguntas, 1):
+            problemas += revisar_pregunta(f"escenario {i}, pregunta {j}", pregunta, 3, "primera, segunda o tercera", girar=True)
+    return problemas
+
+
+def comprobar(doc, codigo, sin_enlaces):
+    md = doc.read_text(encoding="utf-8")
+    problemas = (revisar_codigo(md, codigo) + revisar_dependencias(codigo) + revisar_sin_tareas(md)
+                 + revisar_imagenes(md, doc.parent) + revisar_escenarios(md) + revisar_quiz(md))
+    avisar_fragmentos(md)
     if not sin_enlaces:
         problemas += revisar_enlaces(md)
     prosa = BLOQUE.sub("", md)
@@ -176,15 +200,14 @@ def main():
     a.add_argument("salida", type=Path)
     a.add_argument("--codigo", type=Path, required=True)
     c = sub.add_parser("comprobar")
-    c.add_argument("leccion", type=Path)
-    c.add_argument("--codigo", type=Path, required=True)
+    c.add_argument("doc", type=Path)
+    c.add_argument("--codigo", type=Path)
     c.add_argument("--sin-enlaces", action="store_true")
-    c.add_argument("--fundamentos", action="store_true")
     args = ap.parse_args()
     if args.accion == "armar":
         armar(args.fuente, args.salida, args.codigo)
     else:
-        sys.exit(comprobar(args.leccion, args.codigo, args.sin_enlaces, args.fundamentos))
+        sys.exit(comprobar(args.doc, args.codigo, args.sin_enlaces))
 
 
 if __name__ == "__main__":

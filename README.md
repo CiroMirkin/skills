@@ -10,7 +10,7 @@
 
 </div>
 
-Dieciséis skills en español, repartidas en tres carpetas (`learn`, `code` y `tools`; el prefijo de cada skill es el nombre de su carpeta), cada una con sus pasos y su criterio de terminado, para que Claude Code siga el mismo proceso en cada corrida. Son para quien usa Claude Code y quiere instalarlas todas o solo las que le sirvan.
+Dieciocho skills en español, repartidas en tres carpetas (`learn`, `code` y `tools`; el prefijo de cada skill es el nombre de su carpeta), cada una con sus pasos y su criterio de terminado, para que Claude Code siga el mismo proceso en cada corrida. Son para quien usa Claude Code y quiere instalarlas todas o solo las que le sirvan.
 
 ## Skills
 
@@ -22,13 +22,14 @@ Dieciséis skills en español, repartidas en tres carpetas (`learn`, `code` y `t
 | `code:dev-work` | Principios para escribir o cambiar código: siempre en una rama propia, primero que funcione, después que esté bien, con evidencia de que anda. Basada en las reglas de Robert C. Martin (Uncle Bob) y Lauren Tan. |
 | `code:implement` | **(En etapa de prueba)** Implementa un spec o un plan como pair programming: avanza por etapas, se detiene en cada una para que revises y ajustes, y commitea solo cuando la apruebas. Con un spec de `/matt:to-spec` y `/matt:to-tickets` sigue el orden de los tickets de `matt:implement-spec`, de a uno. |
 | `tools:diagrama-hardware` | Dibuja esquemáticos y diagramas de conexionado de circuitos como SVG con schemdraw. Basada en `schemdraw-circuit-generator` de takazudo/claude-resources. |
-| `learn:doc-estudio` | Escribe dos `.md` complementarios que enseñan un tema desde cero (fundamentos y avanzado), con repo de pruebas, tres tareas con tests por doc, diagramas, quiz y fuentes. |
+| `learn:doc` | **(En etapa de prueba)** Escribe un `doc.md` de estudio teórico para decidir: marco desde cero, buenas y malas prácticas, cuándo implementar y cuándo no, alternativas, cómo medir y probar, tres escenarios de decisión con métricas y un quiz. No depende de un stack. |
 | `tools:el-gremio` | Somete una decisión a 5 asesores que la analizan por separado, se revisan a ciegas y cierran con el veredicto de un presidente. |
 | `tools:informe-cambios` | **(En revisión)** Escribe un informe de cambios para enviar a un cliente: un `.md`, un PDF general y un PDF por etapa, cada cambio con su porqué, cómo se detectó y qué cambia. |
-| `learn:learn` | **(En etapa de prueba)** Genera un `.html` que te enseña desde cero una parte de tu código o un concepto (por ejemplo, transacciones): diagramas, código real de tu proyecto y de uno ficticio, ejercicios para encontrar errores y una tarea con ayudas. Lo guarda para consultarlo después. |
+| `learn:dev` | **(En etapa de prueba)** Genera dos `.html` (fundamentos y avanzado) y un proyecto ejecutable que te enseñan a implementar un concepto en un stack concreto: escalera de práctica con tests, implementación completa, ejercicios de error, seguridad, mantenimiento, medición y límites. Puedes enlazar tu repo para leer su código y hacer una tarea sobre él. |
+| `learn:learn` | **(En etapa de prueba)** Punto de entrada (`/learn <tema>`): mide tu nivel, investiga una sola vez y genera el repo de estudio completo, con `doc.md` y, si indicas un stack, `fundamentos.html`, `avanzado.html` y `proyecto/`. |
 | `tools:policy` | **(En etapa de prueba)** Prepara los documentos legales para lanzar un repositorio: política de privacidad y de seguridad, `SECURITY.md`, términos, cookies, proveedores, procedimientos y un checklist de trámites, todo a partir de lo que el código hace de verdad. |
 | `tools:readme` | Escribe o reescribe el `README.md` de un proyecto a partir de relevar todo el repo, en dos modos: completo (la vitrina con logo, badges, features, uso y diagrama) o simple (`/tools:readme simple`: solo los comandos, versiones, configuración, deploy y versionado para operar los entornos de desarrollo, pruebas y producción). |
-| `learn:referencia` | Suma un repo o un sitio (`/learn:referencia <url>`), o la ruta de tu carpeta de libros y apuntes (`--docs <ruta>`), a la base de referencias de desarrollo que consultan `learn:roadmap`, `learn:learn` y `learn:doc-estudio`. |
+| `learn:referencia` | Suma un repo o un sitio (`/learn:referencia <url>`), o la ruta de tu carpeta de libros y apuntes (`--docs <ruta>`), a la base de referencias de desarrollo que consultan `learn:roadmap`, `learn:learn`, `learn:doc` y `learn:dev`. |
 | `code:cuestioname` | **(En etapa de prueba)** Sortea una parte del sistema de tu proyecto y te toma un cuestionario HTML de 4 preguntas sobre cómo funciona y cómo está implementada; cada error se explica y se vuelve a preguntar con otros datos. |
 | `code:review-comments` | Borra los comentarios del código dentro del alcance y escribe de nuevo solo los que el código necesita. |
 | `learn:roadmap` | Investiga temas en distintas fuentes y escribe un roadmap de estudio aplicado a tu proyecto, o un vistazo general del área si no tienes uno, con el enlace de cada fuente. |
@@ -52,10 +53,11 @@ Algunas skills necesitan algo más:
 - **`tools:diagrama-hardware`**: Python 3 con `schemdraw` y `matplotlib`. Con [uv](https://docs.astral.sh/uv/) alcanza con `uv run --no-project --with schemdraw --with matplotlib python script.py`. Para simular el circuito usa `ngspice` (`sudo apt install ngspice`); si falta, la skill pregunta antes de instalarlo.
 - **`code:dev-work`**: usa `code:test-review`, así que conviene instalar las dos, y [dryer](https://github.com/unclebob/dryer) para buscar duplicación (pide aprobación antes de instalarlo).
 - **`code:implement`**: usa `code:dev-work`, `matt:tdd`, `matt:code-review` y `tools:tell-me`; para specs con tickets, también `matt:implement-spec`.
-- **`learn:doc-estudio`**: Python 3 y `curl`, las skills `diagram-design` y `humanizer`, y las herramientas para compilar y correr el código del tema, como `arduino-cli` en firmware.
-- **`learn:learn`**: Python 3, [uv](https://docs.astral.sh/uv/) (instala `pygments` al correr) y internet para investigar. Usa las skills `diagram-design` y `humanizer`, y las herramientas para ejecutar el código del tema. Las lecciones se guardan en `learn:learn/memoria/`, que git ignora.
+- **`learn:doc`**: Python 3 y `curl`, las skills `diagram-design` y `humanizer`, y las herramientas para compilar y correr el código que el doc muestre.
+- **`learn:dev`**: Python 3, [uv](https://docs.astral.sh/uv/) (instala `pygments` al correr), Node.js y Docker para el proyecto de ejemplo del stack, e internet para investigar. Usa las skills `diagram-design` y `humanizer`. Las lecciones se guardan en `learn:dev/memoria/`, que git ignora.
+- **`learn:learn`**: no instala nada propio, pero llama a `learn:doc` y a `learn:dev` y comparte con ellas la carpeta del tema (`CONTEXT.md` y `fuentes/research/`), así que conviene instalar las tres.
 - **`tools:informe-cambios`**: Node.js con `npm` (instala sus dependencias la primera vez), Python 3 e internet para bajar las fuentes. Usa la skill `humanizer` y `pdftoppm` para revisar los PDF.
-- **`learn:referencias-base`**: no es una skill, es la carpeta con `referencias.md` que leen `learn:roadmap`, `learn:learn`, `learn:doc-estudio` y `learn:referencia`. Si instalas esas por separado, enlaza también esta carpeta. Guarda en `documentos-locales.md`, que git ignora, la ruta de tu carpeta de documentos personales; las skills eligen ahí solo los que aportan algo y leen únicamente las partes necesarias (un PDF por páginas, salvo que pidas leerlo completo).
+- **`learn:referencias-base`**: no es una skill, es la carpeta con `referencias.md` que leen `learn:roadmap`, `learn:learn`, `learn:doc`, `learn:dev` y `learn:referencia`. Si instalas esas por separado, enlaza también esta carpeta. Guarda en `documentos-locales.md`, que git ignora, la ruta de tu carpeta de documentos personales; las skills eligen ahí solo los que aportan algo y leen únicamente las partes necesarias (un PDF por páginas, salvo que pidas leerlo completo). Para Word, PowerPoint, Excel, EPUB y HTML usan [MarkItDown](https://github.com/microsoft/markitdown), que los pasa a markdown en `~/.cache/learn-docs/`: `uv tool install 'markitdown[docx,pptx,xlsx]'`. Los PDF siguen con `pdftotext` (de `poppler-utils`).
 
 ## Uso
 

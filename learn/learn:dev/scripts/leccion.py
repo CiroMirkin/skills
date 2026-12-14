@@ -1,22 +1,25 @@
 #!/usr/bin/env python3
-"""Arma y comprueba una lección de learn:learn. Necesita pygments:
+"""Arma y comprueba los HTML de learn:dev (fundamentos.html y avanzado.html). Necesita pygments:
 
   uv run --no-project --with pygments python leccion.py <orden> ...
 
-  leccion.py armar <fuente.html> <leccion.html> [--proyecto DIR] [--ejemplo DIR] [--diagramas DIR]
-      Reemplaza cada línea @@proyecto:ruta[:ini-fin]@@ y @@ejemplo:ruta[:ini-fin]@@ por ese código,
-      copiado del archivo y resaltado, y cada @@svg:archivo.svg@@ por el diagrama en línea.
+  leccion.py armar <fuente.html> <salida.html> [--real DIR] [--ejemplo DIR] [--diagramas DIR]
+      Reemplaza cada línea @@real:ruta[:ini-fin]@@ (el repo real del usuario, si lo enlazó) y
+      @@ejemplo:ruta[:ini-fin]@@ (la carpeta proyecto/ del ejemplo) por ese código, copiado del
+      archivo y resaltado, y cada @@svg:archivo.svg@@ por el diagrama en línea.
       Mete en la plantilla los estilos del resaltado.
 
   leccion.py ejemplo <carpeta>
-      Revisa que la carpeta de práctica arranque sola: docker-compose.yml, README.md, package.json con
+      Revisa que la carpeta proyecto/ arranque sola: docker-compose.yml, README.md, package.json con
       los scripts preparar y test, y en el README los pasos de inicio y un comando por cada escalón
       (practica/NN-nombre). Sale con código 1 si falta algo.
 
-  leccion.py comprobar <leccion.html> [--sin-enlaces]
-      Revisa la estructura, que no queden marcadores, que sea un solo archivo, las anclas, los
-      diagramas, las reglas de interfaz (sin "·", sin mayúsculas forzadas, sin rayas largas), la tarea y sus ayudas, y que los
-      enlaces externos respondan. Sale con código 1 si encuentra algún problema.
+  leccion.py comprobar <pagina.html> --pagina fundamentos|avanzado [--sin-enlaces]
+      Revisa la estructura de esa página (las secciones obligatorias y las opcionales que traiga),
+      que no queden marcadores, que sea un solo archivo, las anclas, que las dos páginas no se
+      enlacen entre sí, los diagramas, las reglas de interfaz (sin "·", sin mayúsculas forzadas,
+      sin rayas largas), la práctica, los ejercicios, la tarea si la hay, y que los enlaces externos
+      respondan. Sale con código 1 si encuentra algún problema.
 """
 import argparse
 import html
@@ -26,13 +29,15 @@ import sys
 from html.parser import HTMLParser
 from pathlib import Path
 
-SECCIONES = ["resumen", "concepto", "practica", "codigo-proyecto", "codigo-ejemplo", "bugs", "tarea", "fuentes"]
-INCLUSION = re.compile(r"^[ \t]*@@(proyecto|ejemplo|svg):([^@\n]+)@@[ \t]*$", re.M)
+FUNDAMENTOS = ["resumen", "concepto", "practica", "fuentes"]
+AVANZADO = ["resumen", "implementacion", "bugs", "operacion", "limites", "fuentes"]
+AVANZADO_OPCIONAL = ["codigo-real", "seguridad", "tarea"]
+INCLUSION = re.compile(r"^[ \t]*@@(real|ejemplo|svg):([^@\n]+)@@[ \t]*$", re.M)
 RANGO = re.compile(r"^(.*):(\d+)(?:-(\d+))?$")
 MAYUSCULAS = re.compile(r"\b[A-ZÁÉÍÓÚÑ]{3,}(?:\s+[A-ZÁÉÍÓÚÑ]{3,})+\b")
 VOID = {"meta", "link", "input", "br", "hr", "img", "path", "rect", "circle", "line", "polygon", "polyline", "ellipse", "use", "stop"}
-MIN_PROYECTO, MIN_EJEMPLO, MIN_EJERCICIOS, MIN_PASOS = 2, 2, 3, 3
-MIN_ESCALONES, MAX_ESCALONES, MAX_FICTICIOS = 4, 6, 2
+MIN_REAL, MIN_EJEMPLO, MIN_EJERCICIOS, MIN_PASOS = 2, 2, 3, 3
+MIN_ESCALONES, MAX_ESCALONES = 4, 6
 
 
 def git(proyecto, *args):
@@ -53,7 +58,7 @@ def css_resaltado():
     return reglas("default") + "\n@media (prefers-color-scheme: dark) {\n" + reglas("monokai") + "\n}"
 
 
-def bloque_codigo(origen, base, spec, proyecto):
+def bloque_codigo(origen, base, spec):
     from pygments import highlight
     from pygments.formatters import HtmlFormatter
     from pygments.lexers import TextLexer, get_lexer_for_filename
@@ -77,9 +82,9 @@ def bloque_codigo(origen, base, spec, proyecto):
     cuerpo = "\n".join(f'<span class="l" data-n="{ini + i}">{l}</span>' for i, l in enumerate(marcado))
     rango = f"línea {ini}" if ini == fin else f"líneas {ini} a {fin}"
     extra = ""
-    if origen == "proyecto":
-        commit = git(proyecto, "rev-parse", "--short", "HEAD")
-        sucio = git(proyecto, "status", "--porcelain", "--", ruta)
+    if origen == "real":
+        commit = git(base, "rev-parse", "--short", "HEAD")
+        sucio = git(base, "status", "--porcelain", "--", ruta)
         extra = f'<span class="commit">commit {commit}{", con cambios sin commitear" if sucio else ""}</span>' if commit else ""
     return (
         f'<figure class="codigo" data-origen="{origen}" data-ruta="{html.escape(ruta)}" data-lineas="{ini}-{fin}">\n'
@@ -124,17 +129,17 @@ def marcar_lineas(texto):
     return re.sub(r'(<figure class="codigo"[^>]*data-ruta="modelo/.*?</figure>)(\s*<ul>.*?</ul>)', marcar, texto, flags=re.S)
 
 
-def armar(fuente, salida, proyecto, ejemplo, diagramas):
+def armar(fuente, salida, real, ejemplo, diagramas):
     texto = fuente.read_text(encoding="utf-8")
 
     def sustituir(m):
         tipo, spec = m.group(1), m.group(2)
         if tipo == "svg":
             return bloque_svg(diagramas, spec)
-        base = proyecto if tipo == "proyecto" else ejemplo
+        base = real if tipo == "real" else ejemplo
         if base is None:
             sys.exit(f"falta --{tipo} para {spec}")
-        return bloque_codigo(tipo, base, spec, proyecto)
+        return bloque_codigo(tipo, base, spec)
 
     armado = marcar_lineas(INCLUSION.sub(sustituir, texto))
     armado = armado.replace("/*PYGMENTS*/", css_resaltado())
@@ -197,7 +202,78 @@ def seccion(texto, id_):
     return m.group(0) if m else ""
 
 
-def comprobar(ruta, con_enlaces):
+def pistas_sin_codigo(texto, p):
+    for pista in re.findall(r'<details class="pista".*?</details>', texto, re.S):
+        if "<pre" in pista or 'class="codigo"' in pista or "@@" in pista:
+            p.append("una ayuda lleva código: manda a releer o pregunta, no da la solución")
+
+
+def revisar_fundamentos(texto, r, p):
+    for tipo in ("flujo", "secuencia"):
+        if not [1 for c, a in r.figuras if "diagrama" in c.split() and a.get("data-tipo") == tipo]:
+            p.append(f"falta un diagrama de {tipo}")
+    practica = seccion(texto, "practica")
+    escalones = re.findall(r'<div class="escalon"[^>]*>.*?(?=<div class="escalon"|\Z)', practica, re.S)
+    if not MIN_ESCALONES <= len(escalones) <= MAX_ESCALONES:
+        p.append(f"la práctica tiene {len(escalones)} escalones, debe tener de {MIN_ESCALONES} a {MAX_ESCALONES}")
+    for i, esc in enumerate(escalones, 1):
+        if not re.match(r'<div class="escalon"[^>]*data-dominio="(ejemplo|real)"', esc):
+            p.append(f"el escalón {i} necesita data-dominio=\"ejemplo\" o \"real\"")
+        if 'class="comprobacion"' not in esc or "<code>" not in re.search(r'class="comprobacion".*?</p>', esc, re.S).group(0):
+            p.append(f"el escalón {i} necesita un <p class=\"comprobacion\"> con el comando")
+        if not re.search(r'class="etiqueta">(Ejecutar|Completar|Escribir)<', esc):
+            p.append(f"el escalón {i} necesita su clase (Ejecutar, Completar o Escribir)")
+        if not re.search(r'href="#modelo-\d+"', esc):
+            p.append(f"el escalón {i} necesita un enlace a su modelo, que vive en el concepto (href=\"#modelo-N\")")
+        if "<pre" in esc or 'class="codigo"' in esc or "@@" in esc:
+            p.append(f"el escalón {i} lleva código: el modelo vive en el concepto y la solución queda fuera de la lección")
+    concepto = seccion(texto, "concepto")
+    ids_modelo = set(re.findall(r'id="(modelo-\d+)"', concepto))
+    modelos = [a for c, a in r.figuras if "codigo" in c.split() and a.get("data-ruta", "").startswith("modelo/")]
+    if len(modelos) < len(escalones) or len(ids_modelo) < len(escalones):
+        p.append(f"el concepto trae {len(modelos)} modelos con {len(ids_modelo)} anclas, debe haber uno por escalón ({len(escalones)}), cada uno con su id=\"modelo-N\"")
+    for destino in set(re.findall(r'href="#(modelo-\d+)"', practica)) - ids_modelo:
+        p.append(f"un escalón enlaza a #{destino} y el concepto no tiene ese modelo")
+    if "<table" not in practica:
+        p.append("la práctica necesita la tabla pieza a escalón")
+    pistas_sin_codigo(practica, p)
+
+
+def revisar_avanzado(texto, r, p):
+    def figuras(origen):
+        return [a for c, a in r.figuras if "codigo" in c.split() and a.get("data-origen") == origen]
+
+    if len(figuras("ejemplo")) < MIN_EJEMPLO:
+        p.append(f"menos de {MIN_EJEMPLO} fragmentos del proyecto de ejemplo")
+    reales = figuras("real")
+    if reales and 'id="codigo-real"' not in texto:
+        p.append("hay fragmentos del repo real fuera de la sección #codigo-real")
+    if 'id="codigo-real"' in texto:
+        real = seccion(texto, "codigo-real")
+        if len(reales) < MIN_REAL:
+            p.append(f"#codigo-real tiene menos de {MIN_REAL} fragmentos reales: sin ellos la sección se omite")
+        if len(re.findall(r'class="piezas"', real)) < len(reales):
+            p.append("cada fragmento real necesita su línea <p class=\"piezas\">")
+    bugs = seccion(texto, "bugs")
+    if len(re.findall(r'class="ejercicio"', bugs)) < MIN_EJERCICIOS:
+        p.append(f"menos de {MIN_EJERCICIOS} ejercicios de error")
+    if len(re.findall(r'<details class="respuesta"', bugs)) != len(re.findall(r'class="ejercicio"', bugs)):
+        p.append("cada ejercicio necesita su <details class=\"respuesta\">")
+    if 'id="tarea"' in texto:
+        tarea = seccion(texto, "tarea")
+        listado = re.search(r'<ol class="pasos">.*?</ol>', tarea, re.S)
+        pasos = re.findall(r"<li>.*?</li>", listado.group(0), re.S) if listado else []
+        if len(pasos) < MIN_PASOS:
+            p.append(f"la tarea tiene menos de {MIN_PASOS} pasos")
+        for i, paso in enumerate(pasos, 1):
+            if len(re.findall(r'<details class="pista"', paso)) < 2:
+                p.append(f"el paso {i} de la tarea necesita al menos 2 ayudas")
+        if "Cómo saber que terminaste" not in tarea:
+            p.append("la tarea no dice cómo saber que terminaste")
+        pistas_sin_codigo(tarea, p)
+
+
+def comprobar(ruta, pagina, con_enlaces):
     texto = ruta.read_text(encoding="utf-8")
     r = Revisor()
     r.feed(texto)
@@ -207,12 +283,20 @@ def comprobar(ruta, con_enlaces):
     for marca in ("{{", "@@", "<!--", "TODO", "[falta dato]"):
         if marca in sin_codigo:
             p.append(f"queda el marcador {marca!r}")
-    for s in SECCIONES:
+    obligatorias = FUNDAMENTOS if pagina == "fundamentos" else AVANZADO
+    for s in obligatorias:
         if f'id="{s}"' not in texto:
             p.append(f"falta la sección #{s}")
+    if pagina == "avanzado":
+        permitidas = set(obligatorias + AVANZADO_OPCIONAL)
+        for s in re.findall(r'<section id="([^"]+)"', texto):
+            if s not in permitidas:
+                p.append(f"sección #{s} que avanzado no define")
     for a in r.anclas:
         if a not in r.ids:
             p.append(f"ancla rota: #{a}")
+    if re.search(r'href="[^"#]*(fundamentos|avanzado)\.html', texto):
+        p.append("las páginas no se enlazan entre sí: cada una se explica sola")
     for e in r.externos:
         p.append(f"no es un solo archivo, depende de {e}")
     if "@import" in texto:
@@ -234,69 +318,10 @@ def comprobar(ruta, con_enlaces):
         if not rol or not titulo:
             p.append(f"el diagrama {i} necesita role=\"img\" y un <title>")
 
-    def figuras(clase, **attrs):
-        return [a for c, a in r.figuras if clase in c.split() and all(a.get(k) == v for k, v in attrs.items())]
-
-    if len(figuras("codigo", **{"data-origen": "proyecto"})) < MIN_PROYECTO:
-        p.append(f"menos de {MIN_PROYECTO} fragmentos del proyecto")
-    if len(figuras("codigo", **{"data-origen": "ejemplo"})) < MIN_EJEMPLO:
-        p.append(f"menos de {MIN_EJEMPLO} fragmentos del ejemplo ficticio")
-    for tipo in ("flujo", "secuencia"):
-        if not figuras("diagrama", **{"data-tipo": tipo}):
-            p.append(f"falta un diagrama de {tipo}")
-
-    bugs = seccion(texto, "bugs")
-    if len(re.findall(r'class="ejercicio"', bugs)) < MIN_EJERCICIOS:
-        p.append(f"menos de {MIN_EJERCICIOS} ejercicios de error")
-    if len(re.findall(r'<details class="respuesta"', bugs)) != len(re.findall(r'class="ejercicio"', bugs)):
-        p.append("cada ejercicio necesita su <details class=\"respuesta\">")
-
-    practica = seccion(texto, "practica")
-    escalones = re.findall(r'<div class="escalon"[^>]*>.*?(?=<div class="escalon"|\Z)', practica, re.S)
-    if not MIN_ESCALONES <= len(escalones) <= MAX_ESCALONES:
-        p.append(f"la práctica tiene {len(escalones)} escalones, debe tener de {MIN_ESCALONES} a {MAX_ESCALONES}")
-    ficticios = len(re.findall(r'data-dominio="ficticio"', practica))
-    if not 1 <= ficticios <= min(MAX_FICTICIOS, max(1, len(escalones) // 3)):
-        p.append(f"la práctica tiene {ficticios} escalones de dominio ficticio, debe haber 1 o 2 y no más de un tercio")
-    if escalones and not re.search(r'data-dominio="proyecto"', escalones[0]):
-        p.append("el primer escalón de la práctica debe ser del dominio del proyecto")
-    for i, esc in enumerate(escalones, 1):
-        if 'class="comprobacion"' not in esc or "<code>" not in re.search(r'class="comprobacion".*?</p>', esc, re.S).group(0):
-            p.append(f"el escalón {i} necesita un <p class=\"comprobacion\"> con el comando")
-        if not re.search(r'class="etiqueta">(Ejecutar|Completar|Escribir)<', esc):
-            p.append(f"el escalón {i} necesita su clase (Ejecutar, Completar o Escribir)")
-        if not re.search(r'href="#modelo-\d+"', esc):
-            p.append(f"el escalón {i} necesita un enlace a su modelo, que vive en el concepto (href=\"#modelo-N\")")
-        if "<pre" in esc or 'class="codigo"' in esc or "@@" in esc:
-            p.append(f"el escalón {i} lleva código: el modelo vive en el concepto y la solución queda fuera de la lección")
-    concepto = seccion(texto, "concepto")
-    ids_modelo = set(re.findall(r'id="(modelo-\d+)"', concepto))
-    modelos = [a for c, a in r.figuras if "codigo" in c.split() and a.get("data-ruta", "").startswith("modelo/")]
-    if len(modelos) < len(escalones) or len(ids_modelo) < len(escalones):
-        p.append(f"el concepto trae {len(modelos)} modelos con {len(ids_modelo)} anclas, debe haber uno por escalón ({len(escalones)}), cada uno con su id=\"modelo-N\"")
-    for destino in set(re.findall(r'href="#(modelo-\d+)"', practica)) - ids_modelo:
-        p.append(f"un escalón enlaza a #{destino} y el concepto no tiene ese modelo")
-    if "<table" not in practica:
-        p.append("la práctica necesita la tabla pieza a escalón")
-    proy = seccion(texto, "codigo-proyecto")
-    if len(re.findall(r'class="piezas"', proy)) < len(re.findall(r'data-origen="proyecto"', proy)):
-        p.append("cada fragmento del proyecto necesita su línea <p class=\"piezas\">")
-    for ancla in re.findall(r'<p class="piezas">.*?</p>', proy, re.S):
-        if 'href="#escalon-' not in ancla:
-            p.append("una línea de piezas no enlaza a ningún escalón")
-
-    tarea = seccion(texto, "tarea")
-    pasos = re.findall(r"<li>.*?</li>", re.search(r'<ol class="pasos">.*?</ol>', tarea, re.S).group(0), re.S) if re.search(r'<ol class="pasos">', tarea) else []
-    if len(pasos) < MIN_PASOS:
-        p.append(f"la tarea tiene menos de {MIN_PASOS} pasos")
-    for i, paso in enumerate(pasos, 1):
-        if len(re.findall(r'<details class="pista"', paso)) < 2:
-            p.append(f"el paso {i} de la tarea necesita al menos 2 ayudas")
-    for pista in re.findall(r'<details class="pista".*?</details>', practica + tarea, re.S):
-        if "<pre" in pista or 'class="codigo"' in pista or "@@" in pista:
-            p.append("una ayuda lleva código: manda a releer o pregunta, no da la solución")
-    if "Cómo saber que terminaste" not in tarea:
-        p.append("la tarea no dice cómo saber que terminaste")
+    if pagina == "fundamentos":
+        revisar_fundamentos(texto, r, p)
+    else:
+        revisar_avanzado(texto, r, p)
     if not re.search(r"<a href=\"https?://", seccion(texto, "fuentes")):
         p.append("las fuentes no traen ningún enlace")
 
@@ -365,18 +390,19 @@ if __name__ == "__main__":
     a = sub.add_parser("armar")
     a.add_argument("fuente", type=Path)
     a.add_argument("salida", type=Path)
-    a.add_argument("--proyecto", type=Path)
+    a.add_argument("--real", type=Path)
     a.add_argument("--ejemplo", type=Path)
     a.add_argument("--diagramas", type=Path, default=Path("."))
     e = sub.add_parser("ejemplo")
     e.add_argument("carpeta", type=Path)
     c = sub.add_parser("comprobar")
-    c.add_argument("leccion", type=Path)
+    c.add_argument("pagina_html", type=Path)
+    c.add_argument("--pagina", choices=["fundamentos", "avanzado"], required=True)
     c.add_argument("--sin-enlaces", action="store_true")
     args = ap.parse_args()
     if args.orden == "armar":
-        armar(args.fuente, args.salida, args.proyecto, args.ejemplo, args.diagramas)
+        armar(args.fuente, args.salida, args.real, args.ejemplo, args.diagramas)
     elif args.orden == "ejemplo":
         comprobar_ejemplo(args.carpeta)
     else:
-        comprobar(args.leccion, not args.sin_enlaces)
+        comprobar(args.pagina_html, args.pagina, not args.sin_enlaces)
