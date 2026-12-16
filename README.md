@@ -51,6 +51,12 @@ ln -s "$PWD"/{learn,code,tools}/*:* ~/.claude/skills/
 
 Los enlaces hacen que un `git pull` actualice las skills. Para instalar solo una, enlaza únicamente su carpeta. Las skills nuevas aparecen al abrir una sesión nueva.
 
+Las skills de organización se reparten el trabajo así:
+
+- `code:split-files` se dispara sola. Divide los archivos para que cada uno tenga una sola función, clase o componente, con los tipos y esquemas aparte y el test al lado, y no los cambia de carpeta.
+- `code:screaming-review` también se dispara sola y revisa solo el diff, según el modo de organización del proyecto. Corrige lo que se rompió en ese cambio y avisa cuando el proyecto cumple alguna de las señales para volver a auditarlo. En su carpeta están el glosario, los principios y los casos de detección y corrección que usan las dos skills de screaming.
+- `code:screaming-audit` se invoca a mano. Te muestra el glosario y espera tu confirmación, después divide los archivos, releva el proyecto, lo evalúa, te reporta lo que encontró y aplica lo que apruebes. Al terminar deja `docs/arquitectura.md` en el proyecto auditado.
+
 Algunas skills necesitan algo más:
 
 - **`tools:diagrama-hardware`**: Python 3 con `schemdraw` y `matplotlib`. Con [uv](https://docs.astral.sh/uv/) alcanza con `uv run --no-project --with schemdraw --with matplotlib python script.py`. Para simular el circuito usa `ngspice` (`sudo apt install ngspice`); si falta, la skill pregunta antes de instalarlo.
