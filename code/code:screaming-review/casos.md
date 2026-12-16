@@ -52,6 +52,24 @@ Si son solo tipos (la arista se borra al compilar), es hallazgo pero sin riesgo 
 
 **Corregir**: fusionarlas, o dejar la dependencia en un solo sentido. Mantener el ciclo no es opción.
 
+## Helper duplicado del canónico
+
+**Detectar**: el diff agrega una función que hace lo mismo que una que ya existe en el proyecto. Buscar por nombre parecido y por lo que hace, en `shared`/`lib` y en la feature. Ejemplo: `features/ventas/formatear-total.ts` reimplementa `shared/formato/formatear-moneda.ts`.
+
+**Corregir**: usar la existente y borrar la nueva. Si a la existente le falta algo, extenderla en vez de crear una paralela. Duplicar entre features bajo la regla de tres es otra cosa: acá la versión canónica ya existe.
+
+## Lógica de feature en un camino compartido
+
+**Detectar**: el diff agrega una condición sobre una entidad o una feature adentro de un módulo de `shared` o de otra feature, aunque no sume ningún import. Ejemplo: `shared/tabla/ordenar.ts` suma `if (columna === 'precio' && fila.enOferta)`.
+
+**Corregir**: la regla va a la feature dueña. El módulo compartido recibe un parámetro genérico (una función de comparación, una opción) y la feature se lo pasa.
+
+## Archivo largo
+
+**Detectar**: un archivo creado o tocado por el diff pasa las 150 líneas.
+
+**Corregir**: invocar `code:split-files` sobre ese archivo. Si lo deja entero porque tiene una sola cosa o es una familia chica, se acepta y no es hallazgo.
+
 ## Fuga de entorno
 
 **Detectar**: un archivo con `"use client"` que importa, directo o por cadena, un módulo con acceso a la base. También cuenta como hallazgo que ningún módulo de servidor tenga `server-only`, aunque hoy no haya fuga.
