@@ -1,5 +1,5 @@
 ---
-name: code:review-comments
+name: code:comments-review
 description: Borra los comentarios del código dentro del alcance y escribe de nuevo solo los que el código necesita, y señala lo que pide aprobación. Usar cuando el usuario pida revisar, limpiar o auditar comentarios, y al terminar de editar código que agregó o tocó comentarios.
 ---
 

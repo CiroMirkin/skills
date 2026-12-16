@@ -31,7 +31,7 @@ Dieciocho skills en español, repartidas en tres carpetas (`learn`, `code` y `to
 | `tools:readme` | Escribe o reescribe el `README.md` de un proyecto a partir de relevar todo el repo, en dos modos: completo (la vitrina con logo, badges, features, uso y diagrama) o simple (`/tools:readme simple`: solo los comandos, versiones, configuración, deploy y versionado para operar los entornos de desarrollo, pruebas y producción). |
 | `learn:referencia` | Suma un repo o un sitio (`/learn:referencia <url>`), o la ruta de tu carpeta de libros y apuntes (`--docs <ruta>`), a la base de referencias de desarrollo que consultan `learn:roadmap`, `learn:learn`, `learn:doc` y `learn:dev`. |
 | `code:cuestioname` | **(En etapa de prueba)** Sortea una parte del sistema de tu proyecto y te toma un cuestionario HTML de 4 preguntas sobre cómo funciona y cómo está implementada; cada error se explica y se vuelve a preguntar con otros datos. |
-| `code:review-comments` | Borra los comentarios del código dentro del alcance y escribe de nuevo solo los que el código necesita. |
+| `code:comments-review` | Borra los comentarios del código dentro del alcance y escribe de nuevo solo los que el código necesita. |
 | `learn:roadmap` | Investiga temas en distintas fuentes y escribe un roadmap de estudio aplicado a tu proyecto, o un vistazo general del área si no tienes uno, con el enlace de cada fuente. |
 | `tools:use-cases` | Genera el documento de casos de uso de un proyecto (actores, historias de usuario y reglas de negocio) para alguien no técnico. |
 
