@@ -4,7 +4,7 @@ Una serie de cambios chicos, sin big bang. La red de seguridad de cada paso es e
 
 ## Por dominio
 
-Empezar por el dominio que más duele y tiene tests. Orden habitual: primero sacar el dominio de `lib`, que es la ganancia más grande; después los ciclos; después las fugas de `components` hacia `app`. Las rutas se quedan en `app/`; se mudan los hooks y componentes que no pertenecen a una ruta.
+Empezar por el dominio que más duele y tiene tests: el punto caliente del relevamiento, el que más cambió en el último tiempo. Orden habitual: primero sacar el dominio de `lib`, que es la ganancia más grande; después los ciclos; después las fugas de `components` hacia `app`. Las rutas se quedan en `app/`; se mudan los hooks y componentes que no pertenecen a una ruta.
 
 1. Crear la rama del dominio.
 2. Crear `features/<dominio>/`, mover sus archivos y dejar re-exports en las rutas viejas para no romper a nadie todavía.

@@ -55,13 +55,13 @@ Las skills de organización se reparten el trabajo así:
 
 - `code:split-files` se dispara sola. Divide los archivos para que cada uno tenga una sola función, clase o componente, con los tipos y esquemas aparte y el test al lado, y no los cambia de carpeta.
 - `code:screaming-review` también se dispara sola y revisa solo el diff, según el modo de organización del proyecto. Corrige lo que se rompió en ese cambio y avisa cuando el proyecto cumple alguna de las señales para volver a auditarlo. Si también corrés `thermo-nuclear-code-quality-review` sobre el mismo diff, conviene correr esta después. En su carpeta están el glosario, los principios y los casos de detección y corrección que usan las dos skills de screaming.
-- `code:screaming-audit` se invoca a mano. Te muestra el glosario y espera tu confirmación, después divide los archivos, releva el proyecto, lo evalúa, te reporta lo que encontró y aplica lo que apruebes. Al terminar deja `docs/arquitectura.md` en el proyecto auditado.
+- `code:screaming-audit` se invoca a mano. Te muestra el glosario y espera tu confirmación, después divide los archivos, releva el proyecto, lo evalúa, te reporta lo que encontró, debate con vos la forma de cada dominio aprobado y aplica lo que apruebes. Al terminar deja `docs/arquitectura.md` en el proyecto auditado.
 
 Algunas skills necesitan algo más:
 
 - **`tools:diagrama-hardware`**: Python 3 con `schemdraw` y `matplotlib`. Con [uv](https://docs.astral.sh/uv/) alcanza con `uv run --no-project --with schemdraw --with matplotlib python script.py`. Para simular el circuito usa `ngspice` (`sudo apt install ngspice`); si falta, la skill pregunta antes de instalarlo.
 - **`code:dev-work`**: usa `code:test-review`, así que conviene instalar las dos, y [dryer](https://github.com/unclebob/dryer) para buscar duplicación (pide aprobación antes de instalarlo).
-- **`code:screaming-audit`**: usa `code:screaming-review` y `code:split-files`, así que conviene instalar las tres. Corre `madge` y `dependency-cruiser` con `npx`, sin instalarlos en el proyecto. Guarda en `~/.config/code-screaming/` si pediste no volver a ver el glosario.
+- **`code:screaming-audit`**: usa `code:screaming-review`, `code:split-files` y `matt:grilling`, así que conviene instalar las cuatro. Corre `madge` y `dependency-cruiser` con `npx`, sin instalarlos en el proyecto. Guarda en `~/.config/code-screaming/` si pediste no volver a ver el glosario.
 - **`code:implement`**: usa `code:dev-work`, `matt:tdd`, `matt:code-review` y `tools:tell-me`; para specs con tickets, también `matt:implement-spec`.
 - **`learn:doc`**: Python 3 y `curl`, las skills `diagram-design` y `humanizer`, y las herramientas para compilar y correr el código que el doc muestre.
 - **`learn:dev`**: Python 3, [uv](https://docs.astral.sh/uv/) (instala `pygments` al correr), Node.js y Docker para el proyecto de ejemplo del stack, e internet para investigar. Usa las skills `diagram-design` y `humanizer`. Las lecciones se guardan en `learn:dev/memoria/`, que git ignora.

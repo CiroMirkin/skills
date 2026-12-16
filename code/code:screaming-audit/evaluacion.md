@@ -38,6 +38,8 @@ Después de elegir screaming, el tamaño corrige el corte:
 - **Feature gigante**: 40 o más archivos, varios actores y reglas que no se relacionan. Se parte por actor.
 - **Feature enana**: muchas features con dos archivos cada una y un grafo que parece un laberinto es sobre-ingeniería. Se fusionan las que cambian juntas.
 
+**Prueba de borrado**: para cada feature, imaginar que se borra y su código vuelve a quien la usa. Si eso concentra complejidad que hoy está repartida, la feature se gana su lugar. Si solo la cambia de lugar (una puerta que reexporta lo mismo que tiene adentro, una feature que pasa llamadas a otra), es enana aunque tenga muchos archivos: se fusiona con la que la usa.
+
 ## Sobre-ingeniería
 
 Forma reconocible de pasarse: un `shared` para una función de tres líneas, un linter de fronteras propio antes de que las fronteras sean estables, una migración completa en una sola rama, o diez paquetes para evitar un helper de tres líneas en nombre de "cero ciclos".
