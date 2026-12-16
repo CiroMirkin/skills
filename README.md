@@ -10,7 +10,7 @@
 
 </div>
 
-Dieciocho skills en español, repartidas en tres carpetas (`learn`, `code` y `tools`; el prefijo de cada skill es el nombre de su carpeta), cada una con sus pasos y su criterio de terminado, para que Claude Code siga el mismo proceso en cada corrida. Son para quien usa Claude Code y quiere instalarlas todas o solo las que le sirvan.
+Veintiuna skills en español, repartidas en tres carpetas (`learn`, `code` y `tools`; el prefijo de cada skill es el nombre de su carpeta), cada una con sus pasos y su criterio de terminado, para que Claude Code siga el mismo proceso en cada corrida. Son para quien usa Claude Code y quiere instalarlas todas o solo las que le sirvan.
 
 ## Skills
 
@@ -19,6 +19,9 @@ Dieciocho skills en español, repartidas en tres carpetas (`learn`, `code` y `to
 | `tools:a3` | **(En etapa de prueba)** Escribe un A3 al estilo Toyota: el problema, su causa, la contramedida, el plan y el seguimiento en una página, como alternativa corta a un spec. |
 | `code:test-audit` | **(En etapa de prueba)** Auditoría profunda y manual de tests con mutantes (a mano y con mutator y crapper, Stryker o mutmut, previa aprobación) y refactores en una copia, y señala cuáles no protegen nada, cuáles impiden refactorizar y qué reglas de negocio quedaron sin test. |
 | `code:test-review` | Revisión rápida y automática al planear y al escribir tests: asegura TDD, FIRST y cobertura de las reglas de negocio, y corrige los que no protegen nada, están atados al cómo, abusan de mocks, son complejos o tienen nombre técnico. |
+| `code:screaming-audit` | **(En etapa de prueba)** Auditoría profunda y manual de la organización de un proyecto: decide con el grafo de dependencias, las entidades y los actores si conviene dejarlo como está y sumar reglas, ordenar cada capa por entidad o pasar a una arquitectura screaming (features por capacidad de negocio), y lo aplica de a un dominio por vez. Solo para TypeScript con Next.js por ahora. |
+| `code:screaming-review` | **(En etapa de prueba)** Revisión rápida y automática del diff: que el código nuevo respete la organización del proyecto (sin ciclos nuevos ni fugas de entorno, imports por la puerta de cada feature, `shared` sin dominio) y avisa cuando conviene volver a auditar. Solo para TypeScript con Next.js por ahora. |
+| `code:split-files` | **(En etapa de prueba)** Divide archivos para que cada uno tenga una sola función, clase o componente, con modelos, tipos y esquemas aparte y su test al lado, sin moverlos de carpeta. |
 | `code:dev-work` | Principios para escribir o cambiar código: siempre en una rama propia, primero que funcione, después que esté bien, con evidencia de que anda. Basada en las reglas de Robert C. Martin (Uncle Bob) y Lauren Tan. |
 | `code:implement` | **(En etapa de prueba)** Implementa un spec o un plan como pair programming: avanza por etapas, se detiene en cada una para que revises y ajustes, y commitea solo cuando la apruebas. Con un spec de `/matt:to-spec` y `/matt:to-tickets` sigue el orden de los tickets de `matt:implement-spec`, de a uno. |
 | `tools:diagrama-hardware` | Dibuja esquemáticos y diagramas de conexionado de circuitos como SVG con schemdraw. Basada en `schemdraw-circuit-generator` de takazudo/claude-resources. |
@@ -52,6 +55,7 @@ Algunas skills necesitan algo más:
 
 - **`tools:diagrama-hardware`**: Python 3 con `schemdraw` y `matplotlib`. Con [uv](https://docs.astral.sh/uv/) alcanza con `uv run --no-project --with schemdraw --with matplotlib python script.py`. Para simular el circuito usa `ngspice` (`sudo apt install ngspice`); si falta, la skill pregunta antes de instalarlo.
 - **`code:dev-work`**: usa `code:test-review`, así que conviene instalar las dos, y [dryer](https://github.com/unclebob/dryer) para buscar duplicación (pide aprobación antes de instalarlo).
+- **`code:screaming-audit`**: usa `code:screaming-review` y `code:split-files`, así que conviene instalar las tres. Corre `madge` y `dependency-cruiser` con `npx`, sin instalarlos en el proyecto. Guarda en `~/.config/code-screaming/` si pediste no volver a ver el glosario.
 - **`code:implement`**: usa `code:dev-work`, `matt:tdd`, `matt:code-review` y `tools:tell-me`; para specs con tickets, también `matt:implement-spec`.
 - **`learn:doc`**: Python 3 y `curl`, las skills `diagram-design` y `humanizer`, y las herramientas para compilar y correr el código que el doc muestre.
 - **`learn:dev`**: Python 3, [uv](https://docs.astral.sh/uv/) (instala `pygments` al correr), Node.js y Docker para el proyecto de ejemplo del stack, e internet para investigar. Usa las skills `diagram-design` y `humanizer`. Las lecciones se guardan en `learn:dev/memoria/`, que git ignora.
