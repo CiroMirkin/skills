@@ -58,6 +58,8 @@ Si el destino tiene `CONTEXT.md`, es el pedido ya resuelto: tema, idioma, nivel 
 
    Armar la **escalera**: los conceptos ordenados por dependencia, desde lo que entiende alguien que recién llega hasta los límites, los modos de falla y las alternativas. Guardar el resumen en `fuentes/doc/`. Hecho cuando cada peldaño tiene su dueño, cada fuente del usuario está usada o anotada como "no aportó" con el motivo, y al menos una fuente propia sostiene algo del doc. Un aspecto sin información se anota como "sin información" y se omite del doc.
 
+   **Fuente que no se puede leer.** Si una fuente del usuario, o una importante (la que es dueña de un dato que el doc necesita: documentación oficial, spec, una referencia de la base), no se puede abrir ni leer (error, bloqueo, login, archivo ilegible), frenar la investigación y pedir la intervención del usuario con `AskUserQuestion`: qué fuente falló, con qué error, y las salidas posibles (pegar el contenido, pasar el archivo o una ruta local, dar acceso, o descartarla). No avanzar hasta que la fuente se lea o el usuario la descarte: no se reemplaza por otra en silencio ni se anota como "no aportó". Una fuente descartada se anota como "descartada por el usuario" y se informa en la entrega.
+
 4. **Verificar el código.** Solo si el doc va a mostrar código. Cada fragmento vive como archivo real en `fuentes/doc/ejemplos/` y llega a dos estados:
    - **Verificado**: compila o pasa el analizador con la herramienta real, en la versión que el doc nombra.
    - **Validado**: se ejecutó y su salida coincide con lo que el doc dice que pasa.

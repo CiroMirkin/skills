@@ -11,7 +11,7 @@ La base es [`referencias.md`](../learn:referencias-base/referencias.md): una ent
 
 1. **Tomar las URLs.** Salen de los argumentos. Sin URL, preguntar cuál. Hecho cuando hay una lista de URLs.
 
-2. **Leer cada una** con `fetch_content` de TinyFish (`WebFetch` si no está). Para un repo de GitHub, leer su README; para un sitio, la portada y la página de su currículo o índice. Anotar qué es, qué cubre (los temas concretos, entre paréntesis) y para qué sirve como referencia. Hecho cuando la descripción sale de lo que se leyó.
+2. **Leer cada una** con `fetch_content` de TinyFish (`WebFetch` si no está). Para un repo de GitHub, leer su README; para un sitio, la portada y la página de su currículo o índice. Anotar qué es, qué cubre (los temas concretos, entre paréntesis) y para qué sirve como referencia. Hecho cuando la descripción sale de lo que se leyó. Si una no se puede abrir ni leer, pedir la intervención del usuario con `AskUserQuestion` (qué falló, con qué error; pegar el contenido, dar acceso o descartarla) y no agregarla hasta que se lea o el usuario la descarte.
 
 3. **Ubicar.** Buscar la URL en `referencias.md`: si ya está, informarlo y saltar al paso 5 sin escribir. Si no, elegir la sección que mejor la contiene; si ninguna calza, crear una nueva con título en sentence case. Un repo y un sitio del mismo tema van en la misma sección salvo que sea un sitio de aprendizaje: esos van en "Sitios de aprendizaje".
 

@@ -43,8 +43,11 @@ El roadmap es una **síntesis aplicada**: no explica un tema en general, sino qu
    - Lleva cada afirmación hasta su **dueño**: la fuente que la define (la doc oficial de PostgreSQL para un comportamiento de PostgreSQL, la spec para un protocolo). Una lista *awesome* o unas notas son el camino, no el dueño: se cita la sección del repo que llevó ahí y también el dueño. Cada dato concreto (un límite, un valor por defecto, un comportamiento) lleva el enlace a su dueño.
    - Comprueba la **vigencia** de cada servicio o herramienta recomendada: si está discontinuado o dejó de aceptar clientes nuevos, se anota con el enlace al aviso oficial y su reemplazo.
    - Devuelve por concepto: qué es, por qué toca a este caso, un escenario, la clasificación propuesta y los enlaces que lo respaldan.
+   - Si una fuente del usuario, o una importante (la dueña de un dato que la Parte necesita), no se puede abrir ni leer, no la reemplaza ni la da por "no aportó": la devuelve como inaccesible, con el error.
 
    Mientras las investigaciones corren, escribir lo que no depende de ellas: título, caso, dimensionamiento y "Cómo leer este documento". Hecho cuando cada subsección del mapa tiene sus conceptos, cada dato concreto tiene el enlace a su dueño, y cada fuente del usuario está citada en algún concepto o anotada como "no aportó" con el motivo.
+
+   **Fuente que no se puede leer.** Si un subagente devuelve como inaccesible una fuente del usuario o una importante (la dueña de un dato que el roadmap necesita: documentación oficial, spec, una referencia de la base), o si al orquestador le pasa lo mismo, pedir la intervención del usuario con `AskUserQuestion`: qué fuente falló, con qué error, y las salidas posibles (pegar el contenido, pasar el archivo o una ruta local, dar acceso, o descartarla). No avanzar hasta que la fuente se lea o el usuario la descarte: no se reemplaza por otra en silencio ni se anota como "no aportó", y la Parte afectada no se escribe hasta resolverla. Una fuente descartada se anota como "descartada por el usuario" y se lista en la entrega.
 
 5. **Clasificar.** Cada concepto lleva una etiqueta:
    - **[ESTUDIAR]**: el caso lo necesita con sus números y requisitos actuales.
