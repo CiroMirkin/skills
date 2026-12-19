@@ -5,14 +5,15 @@ description: Punto de entrada de aprendizaje. Mide el nivel del usuario, investi
 
 # Learn
 
-Orquesta dos skills que **funcionan solas** y se potencian juntas:
+Orquesta tres skills que **funcionan solas** y se potencian juntas:
 
+- `learn:research` investiga el tema y deja `fuentes/research/`. Sirve también para investigar ahora y generar el estudio otro día.
 - `learn:doc` escribe `doc.md`, el estudio teórico para **decidir** (qué es, cuándo conviene, alternativas, cómo medir, escenarios de decisión). No depende de un stack.
 - `learn:dev` escribe `fundamentos.html`, `avanzado.html` y `proyecto/`, el estudio práctico para **implementar** en un stack concreto.
 
-Esta skill no escribe contenido de estudio: mide al lector, investiga **una vez**, deja el contexto en disco y llama a las otras. Cada una puede llamarse por separado y genera solo lo suyo; ninguna conoce a la otra, solo leen la misma convención de carpeta (`CONTEXT.md` y `fuentes/research/`).
+Esta skill no escribe contenido de estudio: mide al lector, deja el contexto en disco y llama a las otras, con la investigación hecha **una vez**. Cada una puede llamarse por separado y genera solo lo suyo; `learn:doc` y `learn:dev` no se conocen entre sí, solo leen la misma convención de carpeta (`CONTEXT.md` y `fuentes/research/`).
 
-**Sin stack, solo `doc`.** `dev` se centra en la práctica y en la implementación, así que sin un stack especificado no tiene qué enseñar: `/learn transacciones` genera solo `doc.md`; `/learn transacciones en Postgres con Prisma` genera todo. El stack se toma del pedido, de lo que el usuario responda o del `--stack`; nunca se infiere del directorio actual. Lo mismo vale para el repo real: solo se usa si el usuario lo nombra o lo enlaza.
+**Sin stack, solo `doc`.** `dev` se centra en la práctica y en la implementación, así que sin un stack especificado no tiene qué enseñar: `/learn transacciones` genera solo `doc.md`; `/learn transacciones en Postgres con Prisma` genera todo. El stack se toma del pedido, de lo que el usuario responda, del `--stack` o del `CONTEXT.md` que ya esté en el destino; nunca se infiere del directorio actual. Lo mismo vale para el repo real: solo se usa si el usuario lo nombra o lo enlaza.
 
 Todos los diagramas se hacen con la skill `diagram-design`; si no está instalada, se pregunta con `AskUserQuestion` si se quiere instalar (lo aplican `learn:dev` y `learn:doc`). Van en blanco, negro y gris, con el estilo de [`estilo-diagramas.md`](../learn:doc/estilo-diagramas.md).
 
@@ -23,7 +24,7 @@ El contenido tiene que ser útil: sin ruido ni relleno. Lo que no se encuentre s
 ```text
 <tema>/
   CONTEXT.md           lo escribe esta skill
-  fuentes/research/    lo escribe esta skill (la investigación común)
+  fuentes/research/    learn:research (la investigación común)
   fuentes/doc/         lo intermedio de learn:doc
   fuentes/dev/         lo intermedio de learn:dev
   doc.md               learn:doc
@@ -36,7 +37,7 @@ Sin stack no hay `fundamentos.html`, `avanzado.html`, `proyecto/` ni `fuentes/de
 
 ## Pasos
 
-1. **Leer el pedido.** Sacar el tema, el stack con las versiones que el usuario nombre (una tecnología por línea), el repo real si lo menciona, las fuentes del usuario y el destino. Con stack en el pedido, el alcance es `doc` y `dev`; sin stack, solo `doc`. Si el pedido es ambiguo (por ejemplo, "transacciones con mi proyecto"), preguntar con `AskUserQuestion` qué stack usar antes de seguir. Destino: `./<tema>/` (en minúsculas y con guiones) del directorio actual, salvo que el usuario nombre otro. Si el destino ya existe, leer su `CONTEXT.md` y ofrecer con `AskUserQuestion` rehacer solo una parte (por ejemplo, solo `doc.md`) o todo, para no pisar trabajo.
+1. **Leer el pedido.** Sacar el tema, el stack con las versiones que el usuario nombre (una tecnología por línea), el repo real si lo menciona, las fuentes del usuario y el destino. Con stack en el pedido, el alcance es `doc` y `dev`; sin stack, solo `doc`. Si el pedido es ambiguo (por ejemplo, "transacciones con mi proyecto"), preguntar con `AskUserQuestion` qué stack usar antes de seguir. Destino: el directorio actual si ya tiene un `CONTEXT.md` del mismo tema; si no, `./<tema>/` (en minúsculas y con guiones), salvo que el usuario nombre otro. Si el destino ya existe, leer su `CONTEXT.md`. Con solo la investigación hecha (un `/learn:research` anterior), seguir con el paso 2. Con material ya generado, ofrecer con `AskUserQuestion` rehacer solo una parte (por ejemplo, solo `doc.md`) o todo, para no pisar trabajo.
 
 2. **Medir al lector.** Preguntar con `AskUserQuestion` cuánto sabe el usuario del tema y de cada tecnología de la que depende, **de 1 a 5 ejes según el tema** (la herramienta admite hasta 4 preguntas por llamada: usar dos llamadas si hacen falta 5). Con stack, un eje por tecnología y uno por el concepto; sin stack, los ejes son las áreas de las que depende el tema. Cada eje ofrece **tres niveles, cada uno con un ejemplo de lo que esa persona sabe hacer**, para que pueda dimensionarse:
 
@@ -44,7 +45,7 @@ Sin stack no hay `fundamentos.html`, `avanzado.html`, `proyecto/` ni `fuentes/de
 
    Las dos skills usan este nivel como piso: lo que cae por encima se explica completo, lo que cae por debajo se nombra.
 
-3. **Escribir `CONTEXT.md`** en el destino, con este formato (las dos skills lo leen y no repiten el cuestionario):
+3. **Escribir `CONTEXT.md`** en el destino (si ya existe, sumar las líneas que falten, como `niveles`), con este formato (las dos skills lo leen y no repiten el cuestionario):
 
    ```markdown
    # Contexto
@@ -59,15 +60,7 @@ Sin stack no hay `fundamentos.html`, `avanzado.html`, `proyecto/` ni `fuentes/de
 
    Si falta la versión de una tecnología del stack, buscar la última estable con TinyFish y anotarla. Hecho cuando el archivo existe y refleja las respuestas.
 
-4. **Investigar una sola vez.** Con TinyFish (`search`, `fetch_content`) si está, y si no con `WebSearch` y `WebFetch`. Reunir, en este orden: las fuentes del usuario; las **referencias** de [`learn:referencias-base`](../learn:referencias-base/referencias.md) que tocan el tema, incluidos los documentos personales que aporten algo (se leen solo las partes necesarias, según esa base); y fuentes propias, buscadas siempre: documentación oficial, specs, libros y artículos de referencia, y la documentación de cada tecnología del stack en su versión. Un artículo secundario entra solo si explica algo que la fuente primaria no explica. Llevar cada dato concreto hasta su **dueño** (la fuente que lo define, enlazada a la sección exacta) y escribir en `fuentes/research/`:
-
-   - `fuentes.md`: cada fuente con su enlace, qué es, versión y qué dato respalda;
-   - `escalera.md`: los conceptos ordenados por dependencia, desde lo que entiende quien recién llega hasta los límites y modos de falla;
-   - `notas.md`: alternativas y cuándo conviene cada una, señales de que hace falta y de que es pronto, errores comunes, qué medir con qué umbrales, cómo se prueba y, con stack, el idioma recomendado de cada tecnología, los límites y los riesgos de seguridad documentados.
-
-   Anotar como "sin información" lo que no se encuentre, sin forzarlo. Las skills hijas completan lo que les falte según su propósito. Hecho cuando cada peldaño de la escalera tiene su dueño y ninguna sección quedó rellena sin fuente.
-
-   **Fuente que no se puede leer.** Si una fuente del usuario, o una importante (la que es dueña de un dato que el estudio necesita: documentación oficial, spec, una referencia de la base), no se puede abrir ni leer (error, bloqueo, login, archivo ilegible), frenar la investigación y pedir la intervención del usuario con `AskUserQuestion`: qué fuente falló, con qué error, y las salidas posibles (pegar el contenido, pasar el archivo o una ruta local, dar acceso, o descartarla). No avanzar hasta que la fuente se lea o el usuario la descarte: no se reemplaza por otra en silencio ni se anota como "no aportó". Una fuente descartada se anota como "descartada por el usuario" en `fuentes.md`.
+4. **Investigar una sola vez.** Invocar `learn:research` con la herramienta `Skill`, con el destino y sin encargo extra: escribe `fuentes/research/` o completa la que ya haya. Las skills hijas completan lo que les falte según su propósito. Hecho cuando `learn:research` cumplió el criterio de su paso 3.
 
 5. **Generar las partes.** Invocar con la herramienta `Skill`, una después de la otra, **desde el destino** para que encuentren `CONTEXT.md` y `fuentes/research/`: primero `learn:dev` (si hay stack), porque es la que puede frenarse por falta de herramientas (Docker, Node), y después `learn:doc`. Cada una hace sus pasos completos y entrega lo suyo. Si una falla o queda a medias, informarlo y entregar la otra igual; no escribir en su lugar. No editar lo que generan.
 
