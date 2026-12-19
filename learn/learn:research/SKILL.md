@@ -1,6 +1,6 @@
 ---
 name: learn:research
-description: Investiga un tema en fuentes primarias y deja la investigación en disco (fuentes/research/), sin escribir ningún doc, lista para que learn:doc, learn:dev o learn:learn la usen en otra sesión. Usar con /learn:research <tema>, cuando el usuario quiera investigar un tema ahora y dejar el material de estudio para después, o cuando otra skill de learn necesite su investigación.
+description: Investiga un tema en fuentes primarias y deja la investigación en disco (fuentes/research/), sin escribir ningún doc, lista para que learn:doc, learn:dev o learn:learn la usen en otra sesión. Con --hyper investiga con hyperresearch, más profundo y lento. Usar con /learn:research <tema>, cuando el usuario quiera investigar un tema ahora y dejar el material de estudio para después, o cuando otra skill de learn necesite su investigación.
 ---
 
 # Research
@@ -13,6 +13,11 @@ Se usa de dos formas:
 
 - **Directa**: la pide el usuario. Se hacen todos los pasos y termina en la entrega; el material de estudio se genera cuando el usuario lo pida.
 - **Desde otra skill** (`learn:learn`, `learn:doc`, `learn:dev`): trae el destino y un **encargo**, lo que esa skill necesita además de lo común. Se hacen los pasos 2 y 3 y se sigue, en el mismo turno, con el paso siguiente de la skill que llamó.
+
+## Con qué investigar
+
+- **Normal** (por defecto): el paso 3 de acá.
+- **hyperresearch**: solo si el usuario pasa `--hyper` o lo nombra, y solo en el uso directo, porque corre en otra sesión y tarda entre media hora y varias horas. Después del paso 1, seguir [`hyperresearch.md`](hyperresearch.md).
 
 ## Pasos
 
@@ -31,7 +36,7 @@ Se usa de dos formas:
 
    Si falta la versión de una tecnología, buscar la última estable y anotarla. Hecho cuando `CONTEXT.md` refleja el pedido.
 
-2. **Ver qué falta.** Si `fuentes/research/` ya existe, leerla entera y listar lo que no cubre: secciones de `notas.md` sin tratar, preguntas sin responder, puntos del encargo y datos atados a una versión distinta de la de `CONTEXT.md`. Lo marcado "sin información" ya se buscó y cuenta como cubierto, salvo que el encargo pida algo más específico. Si no falta nada, la investigación está hecha: saltear el paso 3. Hecho cuando está la lista de lo que falta (sin investigación previa, es todo).
+2. **Ver qué falta.** Si hay un informe en `fuentes/hyperresearch/research/notes/` que `fuentes.md` no registra como pasado, pasarlo primero con la sección 2 de [`hyperresearch.md`](hyperresearch.md). Si `fuentes/research/` ya existe, leerla entera y listar lo que no cubre: secciones de `notas.md` sin tratar, preguntas sin responder, puntos del encargo y datos atados a una versión distinta de la de `CONTEXT.md`. Lo marcado "sin información" ya se buscó y cuenta como cubierto, salvo que el encargo pida algo más específico. Si no falta nada, la investigación está hecha: saltear el paso 3. Hecho cuando está la lista de lo que falta (sin investigación previa, es todo).
 
 3. **Investigar** lo que falta. Con TinyFish (`search`, `fetch_content`) si está, y si no con `WebSearch` y `WebFetch`. Reunir, en este orden:
    - las fuentes del usuario;
