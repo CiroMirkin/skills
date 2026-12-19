@@ -22,12 +22,12 @@ No lleva tareas, ni un repo de pruebas, ni instrucciones paso a paso de un stack
 El destino es el directorio actual si ya tiene un `CONTEXT.md`; si no, `./<tema>/` (en minúsculas y con guiones), salvo que el usuario nombre otro. Esta skill escribe ahí solo lo suyo:
 
 - `doc.md`, el resultado.
-- `fuentes/research/`, la investigación del tema. Si ya existe, se usa y se completa; no se repite.
+- `fuentes/research/`, la investigación del tema, que escribe o completa `learn:research`.
 - `fuentes/doc/`, lo intermedio de esta skill: `ejemplos/` (código verificado), `diagramas/` (SVG con su HTML fuente), `glosario.md`, `doc.fuente.md`. Si el destino está en un repo, la carpeta `fuentes/` va a `.gitignore` solo si el usuario lo pide.
 
 ### CONTEXT.md
 
-Si el destino tiene `CONTEXT.md`, es el pedido ya resuelto: tema, idioma, nivel del lector por eje, caso y, si las hay, fuentes del usuario. Se lee en lugar de repetir el cuestionario de nivel (paso 1). Ignorar los campos que no sean de esta skill (como el stack o un proyecto real): el doc no depende de ellos. Formato:
+Si el destino tiene `CONTEXT.md`, es el pedido ya resuelto: tema, idioma, nivel del lector por eje, caso y, si las hay, fuentes del usuario. Se lee en lugar de repetir el cuestionario de nivel (paso 1); si viene de `learn:research`, todavía no trae `niveles` ni `caso`. Ignorar los campos que no sean de esta skill (como el stack o un proyecto real): el doc no depende de ellos. Formato:
 
 ```markdown
 # Contexto
@@ -40,25 +40,17 @@ Si el destino tiene `CONTEXT.md`, es el pedido ya resuelto: tema, idioma, nivel 
 
 ## Pasos
 
-1. **Leer el pedido y medir al lector.** Sacar el tema, las fuentes que pasa el usuario y el destino. Si hay `CONTEXT.md`, tomar de ahí el nivel y seguir. Si no, preguntar con `AskUserQuestion` cuánto sabe el usuario del tema y de las áreas de las que depende, **de 1 a 5 ejes según el tema** (la herramienta admite hasta 4 preguntas por llamada: usar dos llamadas si hacen falta 5). Cada eje ofrece **tres niveles, cada uno con un ejemplo de lo que esa persona sabe hacer**, para que pueda dimensionarse:
+1. **Leer el pedido y medir al lector.** Sacar el tema, las fuentes que pasa el usuario y el destino. Si `CONTEXT.md` trae `niveles`, tomarlos y seguir. Si no los trae, o no hay `CONTEXT.md`, preguntar con `AskUserQuestion` cuánto sabe el usuario del tema y de las áreas de las que depende, **de 1 a 5 ejes según el tema** (la herramienta admite hasta 4 preguntas por llamada: usar dos llamadas si hacen falta 5). Cada eje ofrece **tres niveles, cada uno con un ejemplo de lo que esa persona sabe hacer**, para que pueda dimensionarse:
 
    - Transacciones, nivel 1: "nunca oí hablar de ellas". Nivel 2: "sé que agrupan operaciones y las usé con `BEGIN` y `COMMIT`". Nivel 3: "elegí niveles de aislamiento y resolví un deadlock".
 
-   El nivel decide el piso: lo que cae por encima del nivel del lector se explica completo, lo que cae por debajo se nombra. Si el tema no entra en un solo doc, proponer el recorte antes de seguir. Crear las carpetas del destino. Hecho cuando están anotados tema, nivel por eje y destino, y las carpetas existen.
+   El nivel decide el piso: lo que cae por encima del nivel del lector se explica completo, lo que cae por debajo se nombra. Si el tema no entra en un solo doc, proponer el recorte antes de seguir. Crear las carpetas del destino y escribir `CONTEXT.md`, o sumarle las líneas que falten. Hecho cuando `CONTEXT.md` tiene el tema y el nivel por eje, y las carpetas existen.
 
 2. **Elegir el caso**: el sistema, real o hipotético, del que salen los ejemplos y los escenarios. Si el usuario nombra uno (o `CONTEXT.md` lo trae), usarlo. Si no, inventar el más chico donde el tema importe, con nombres y números que se repiten iguales en todo el doc. Cada actor es una cosa real y nombrada (no "un proveedor", sino el que el lector conocería). Hecho cuando el caso explica por qué alguien necesitaría el tema, con una situación que se rompe sin él.
 
-3. **Investigar.** Con TinyFish (`search`, `fetch_content`) si está, y si no con `WebSearch` y `WebFetch`. Si existe `fuentes/research/`, leerlo primero y buscar solo lo que falta. Reunir, en este orden:
-   - las fuentes del usuario;
-   - las **referencias** de [`learn:referencias-base`](../learn:referencias-base/referencias.md) que tocan el tema, incluidos los documentos personales que aporten algo (se leen solo las partes necesarias, según esa base);
-   - las skills del tema, en `.claude/skills` del proyecto o las globales, que aportan criterio pero no se citan como fuente;
-   - fuentes propias, buscadas siempre aunque las del usuario parezcan alcanzar: documentación oficial, specs, libros y artículos de referencia. Un artículo secundario entra solo si explica algo que la fuente primaria no explica.
+3. **Investigar.** Invocar `learn:research` con la herramienta `Skill`, con el destino y este encargo: alternativas y cuándo conviene cada una, señales de que hace falta y de que es pronto, errores y sobre-ingeniería frecuentes, qué medir con qué umbrales y cómo se prueba, sin depender de un stack. Usa `fuentes/research/` si ya existe y busca solo lo que falta.
 
-   Buscar, además del concepto, lo que esta skill necesita para decidir: **alternativas** y cuándo conviene cada una, **señales de que hace falta** y de que todavía no, **errores y sobre-ingeniería** frecuentes, **qué medir** y qué umbrales publica una fuente, y **cómo se prueba**. Llevar cada dato concreto (un límite, un valor por defecto, un umbral) hasta su **dueño**: la fuente que lo define, en la versión que usa el doc, enlazada a la sección exacta. De cada nombre propio que el doc va a usar anotar qué es y por qué se usa acá.
-
-   Armar la **escalera**: los conceptos ordenados por dependencia, desde lo que entiende alguien que recién llega hasta los límites, los modos de falla y las alternativas. Guardar el resumen en `fuentes/doc/`. Hecho cuando cada peldaño tiene su dueño, cada fuente del usuario está usada o anotada como "no aportó" con el motivo, y al menos una fuente propia sostiene algo del doc. Un aspecto sin información se anota como "sin información" y se omite del doc.
-
-   **Fuente que no se puede leer.** Si una fuente del usuario, o una importante (la que es dueña de un dato que el doc necesita: documentación oficial, spec, una referencia de la base), no se puede abrir ni leer (error, bloqueo, login, archivo ilegible), frenar la investigación y pedir la intervención del usuario con `AskUserQuestion`: qué fuente falló, con qué error, y las salidas posibles (pegar el contenido, pasar el archivo o una ruta local, dar acceso, o descartarla). No avanzar hasta que la fuente se lea o el usuario la descarte: no se reemplaza por otra en silencio ni se anota como "no aportó". Una fuente descartada se anota como "descartada por el usuario" y se informa en la entrega.
+   Con la investigación en disco, leer `escalera.md`, `notas.md` y `fuentes.md`. La **escalera** ordena el doc. De cada nombre propio que el doc va a usar, anotar en `fuentes/doc/` qué es y por qué se usa acá. Un aspecto marcado "sin información" se omite del doc. Hecho cuando `learn:research` cumplió el criterio de su paso 3 y cada nombre propio está anotado.
 
 4. **Verificar el código.** Solo si el doc va a mostrar código. Cada fragmento vive como archivo real en `fuentes/doc/ejemplos/` y llega a dos estados:
    - **Verificado**: compila o pasa el analizador con la herramienta real, en la versión que el doc nombra.
@@ -113,7 +105,7 @@ Si el destino tiene `CONTEXT.md`, es el pedido ya resuelto: tema, idioma, nivel 
 
    Hecho cuando el script termina sin problemas y lo demás pasa, o lo que quedó sin pasar está anotado con el motivo.
 
-10. **Entregar.** Informar la ruta de `doc.md`, el caso elegido, el nivel del lector, los diagramas, qué bloques quedaron verificados y cuáles validados, **las secciones omitidas por falta de información**, las fuentes del usuario que no aportaron y qué herramienta hizo la segunda pasada.
+10. **Entregar.** Informar la ruta de `doc.md`, el caso elegido, el nivel del lector, los diagramas, qué bloques quedaron verificados y cuáles validados, **las secciones omitidas por falta de información**, las fuentes del usuario que no aportaron o que descartó, y qué herramienta hizo la segunda pasada.
 
 ## Formato
 

@@ -1,6 +1,6 @@
 # Referencias de desarrollo de software
 
-Base compartida por `learn:roadmap`, `learn:learn`, `learn:doc` y `learn:dev`. Cada referencia es un **repo** o un **sitio**, y se consulta cuando el tema es de desarrollo de software, junto con las fuentes que pase el usuario. Se suman entradas con `/learn:referencia <url>`, y la carpeta de documentos personales con `/learn:referencia --docs <ruta>`.
+Base compartida por `learn:roadmap` y `learn:research` (la investigación de `learn:learn`, `learn:doc` y `learn:dev`). Cada referencia es un **repo** o un **sitio**, y se consulta cuando el tema es de desarrollo de software, junto con las fuentes que pase el usuario. Se suman entradas con `/learn:referencia <url>`, y la carpeta de documentos personales con `/learn:referencia --docs <ruta>`.
 
 Una referencia es el **camino**, no el dueño: sirve para encontrar qué cubrir y dónde mirar, y se cita la sección o la lección que llevó ahí junto con la fuente que define cada dato. Se recorre el índice, se abren solo las secciones que tocan el caso y se enlaza la exacta: en un repo, la sección con su ancla `#...`; en un sitio, la lección o el capítulo, nunca la portada.
 
