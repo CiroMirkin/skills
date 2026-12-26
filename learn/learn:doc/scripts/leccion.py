@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""Arma y comprueba el doc.md de learn:doc. Solo usa la biblioteca estándar y curl.
+"""Arma y comprueba cada doc de learn:doc (NN-<concepto>.md). Solo usa la biblioteca estándar y curl.
 
-  leccion.py armar <fuente.md> <doc.md> --codigo <carpeta>
+  leccion.py armar <fuente.md> <NN-concepto.md> --codigo <carpeta>
       Reemplaza cada línea @@ruta/al/archivo@@ por ese archivo, relativo a --codigo
-      (los ejemplos verificados, fuentes/doc/ejemplos).
+      (los ejemplos verificados, fuentes/doc/<concepto>/ejemplos).
 
-  leccion.py comprobar <doc.md> [--codigo <carpeta>] [--sin-enlaces]
-      Revisa que cada bloque de código esté en un archivo de --codigo, que no haya dependencias
+  leccion.py comprobar <NN-concepto.md> [--codigo <carpeta>] [--sin-enlaces]
+      Revisa el nombre del archivo, que el doc no mande a otro doc, que cada bloque de código
+      esté en un archivo de --codigo, que no haya dependencias
       instaladas, que existan las imágenes y tengan texto alternativo, que respondan los enlaces y
-      sus anclas, que no queden marcadores ni rayas largas, que no haya sección de tareas, que los
-      escenarios de decisión sean 3, con varias preguntas de 3 opciones, y que el quiz tenga 4
+      sus anclas, que no queden marcadores ni rayas largas, que no haya sección de tareas, que
+      haya un escenario de decisión, con varias preguntas de 3 opciones, y que el quiz tenga 4
       opciones por pregunta. En ambos la correcta no puede ser la más larga y su respuesta ocupa
       una sola línea. Avisa, sin marcarlo como problema, si el código pasa de MAX_FRAGMENTOS
       fragmentos o de MAX_LINEAS_FRAGMENTO líneas.
@@ -26,11 +27,13 @@ SIN_VERIFICAR = {"", "text", "bash", "sh", "console", "markdown", "md", "yaml", 
 BLOQUE = re.compile(r"^```([^\n]*)\n(.*?)^```", re.S | re.M)
 INCLUSION = re.compile(r"^@@([^@\n]+)@@$", re.M)
 ORDINALES = {"primera": 0, "segunda": 1, "tercera": 2, "cuarta": 3}
-ESCENARIOS = 3
+ESCENARIOS = 1
 MIN_PREGUNTAS_ESCENARIO = 2
 TOLERANCIA_QUIZ = 6
 DEPENDENCIAS = {"node_modules", ".venv", "venv", "target", "__pycache__"}
 MAX_FRAGMENTOS, MAX_LINEAS_FRAGMENTO = 5, 15
+NOMBRE = re.compile(r"\d{2}-[a-z0-9]+(-[a-z0-9]+)*\.md")
+OTRO_DOC = re.compile(r"\b(otros? docs?|(próximo|siguiente|anterior) doc|docs? (anterior|siguiente|previo|próximo)(es|s)?|\d{2}-[a-z0-9-]+\.md)\b", re.I)
 
 
 def normalizar(texto):
@@ -87,6 +90,21 @@ def avisar_fragmentos(md):
 
 def revisar_sin_tareas(md):
     return ["el doc no lleva tareas: quitar la sección ## Tareas"] if re.search(r"^## Tareas\s*$", md, re.M) else []
+
+
+def revisar_aislamiento(md, nombre):
+    problemas = []
+    if not NOMBRE.fullmatch(nombre):
+        problemas.append(f"el archivo se llama NN-<concepto>.md, en minúsculas y con guiones: {nombre}")
+    prosa = BLOQUE.sub("", md)
+    if re.search(r"^# \d+\. ", prosa, re.M):
+        problemas.append("el orden va solo en el nombre del archivo, no en el título")
+    for destino in re.findall(r"(?<!!)\[[^\]\n]*\]\(([^)\s]+)\)", prosa):
+        if not re.match(r"https?://|#", destino):
+            problemas.append(f"enlace a otro archivo, el doc es aislado: {destino}")
+    for mencion in OTRO_DOC.finditer(re.sub(r"\]\([^)\s]+\)", "]", prosa)):
+        problemas.append(f"mención a otro doc, el doc es aislado: {mencion.group(0)!r}")
+    return problemas
 
 
 def revisar_imagenes(md, base):
@@ -159,7 +177,7 @@ def revisar_escenarios(md):
     escenarios = re.split(r"\n(?=### Escenario \d+\.)", cuerpo)[1:]
     problemas = []
     if len(escenarios) != ESCENARIOS:
-        problemas.append(f"hacen falta {ESCENARIOS} escenarios (### Escenario N.) y hay {len(escenarios)}")
+        problemas.append(f"va {ESCENARIOS} escenario (### Escenario 1.) y hay {len(escenarios)}")
     for i, escenario in enumerate(escenarios, 1):
         partes = re.split(r"\n(?=\*\*\d+\.\d+\. )", escenario)
         if not re.search(r"\d", partes[0].split("\n", 1)[-1]):
@@ -174,7 +192,7 @@ def revisar_escenarios(md):
 
 def comprobar(doc, codigo, sin_enlaces):
     md = doc.read_text(encoding="utf-8")
-    problemas = (revisar_codigo(md, codigo) + revisar_dependencias(codigo) + revisar_sin_tareas(md)
+    problemas = (revisar_aislamiento(md, doc.name) + revisar_codigo(md, codigo) + revisar_dependencias(codigo) + revisar_sin_tareas(md)
                  + revisar_imagenes(md, doc.parent) + revisar_escenarios(md) + revisar_quiz(md))
     avisar_fragmentos(md)
     if not sin_enlaces:
